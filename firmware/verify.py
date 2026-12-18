@@ -1,5 +1,6 @@
 """Check the actual SDCC image against the exported profiles and USB format."""
 import re
+import sys
 from pathlib import Path
 
 image = Path('MakroPad-RGB.bin').read_bytes()
@@ -21,5 +22,10 @@ for offset, name in [(25,'KbdReportDescr'), (50,'VendorReportDescr')]:
 rows = re.findall(r'\{([0-9,]+)\}', Path('profiles.h').read_text())
 profiles = bytes(int(x) for row in rows for x in row.split(','))
 assert len(profiles)==264 and profiles in image
+if '--public' in sys.argv:
+    expected = b''.join(bytes([1, 0, code]) + bytes(8) for code in range(104, 110))
+    expected += b'\x80\xea' + bytes(9) + b'\x80\xe9' + bytes(9)
+    assert profiles == expected * 3, 'unexpected binding in public firmware'
+    print('Public profile verified: F13-F18 and volume down/up on each layer.')
 assert bytes([0,0,32,32,0,0,32,32,32]) in image
 print('Image verified: USB descriptors, all 24 slots and RGB values.')

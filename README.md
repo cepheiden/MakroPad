@@ -22,9 +22,11 @@ Tested on **one CH552G board** with two rows of three keys, the knob on the righ
 
 Start with the app alone. **Flashing is optional and erases the original firmware.** There is no factory image in this repository. Read the [hardware and flashing guide](docs/firmware.md) before considering it.
 
+For a **verified matching board only**, the [RGB 1.02 starter firmware](https://github.com/cepheiden/MakroPad/releases/tag/rgb-v1.02) is ready to flash. Its three layers start with F13–F18 and volume down/up. You can try other bindings from the app without reflashing. See the [installation steps and pin map](docs/firmware.md).
+
 ## Build and open
 
-This is a source release. Use a Mac with Xcode Command Line Tools and [Rust](https://www.rust-lang.org/tools/install) installed. Tested on Apple silicon with Rust 1.94. The build signs the app locally. There is no Apple-notarized download.
+The Mac app is distributed as source. Use a Mac with Xcode Command Line Tools and [Rust](https://www.rust-lang.org/tools/install) installed. Tested on Apple silicon with Rust 1.94. The build signs the app locally. There is no Apple-notarized download.
 
 ```sh
 git clone https://github.com/cepheiden/MakroPad.git

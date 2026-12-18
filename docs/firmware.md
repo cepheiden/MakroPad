@@ -15,7 +15,21 @@ The tested board has a CH552G, a footprint marked SW2, six addressable GRB LEDs 
 | Encoder A, B, push | P3.1, P3.0, P3.3 |
 | LED data | P3.4 |
 
-## 2. Build your own startup bindings
+## 2. Choose a firmware image
+
+**Option A · Ready-made image.** Download [MakroPad-RGB-1.02-CH552G.zip](https://github.com/cepheiden/MakroPad/releases/download/rgb-v1.02/MakroPad-RGB-1.02-CH552G.zip) and place the ZIP in the project root. With Homebrew available, run the following commands there. Stop on any checksum error.
+
+```sh
+brew install libusb
+mkdir -p dist/firmware-starter
+unzip -n MakroPad-RGB-1.02-CH552G.zip -d dist/firmware-starter
+(cd dist/firmware-starter && shasum -a 256 -c SHA256SUMS)
+image=dist/firmware-starter/MakroPad-RGB.bin
+```
+
+All layers boot with F13–F18 and volume down/up. Check existing system shortcuts before pressing these keys. A click mutes, a double-click changes layers. Firmware compilation is unnecessary with this ZIP. To reproduce it from source use `./firmware/build.sh --public` with SDCC 4.6.0 and Python 3. Proceed to step 3.
+
+**Option B · Build your own startup bindings.**
 
 Build the [Mac app](../README.md#build-and-open) and select a preset for each layer you want. Make a change to save a local draft. Review it carefully. This is the map the device will send after every power cycle. You can build with the pad disconnected.
 
@@ -25,6 +39,7 @@ From the project root, with Python 3 and Homebrew installed, run the following. 
 brew install sdcc libusb
 ./firmware/build.sh
 (cd dist/firmware && shasum -a 256 -c SHA256SUMS)
+image=dist/firmware/MakroPad-RGB.bin
 ```
 
 The build runs host tests and checks the actual image, including descriptors, endpoints and startup bindings. Nothing has been flashed yet. Keep the generated files private if they contain personal shortcuts.
@@ -60,10 +75,10 @@ Proceed only if the result identifies a CH552 and a supported bootloader. This c
 
 ## 5. Flash and verify
 
-The **next command erases the old firmware**. Re-enter bootloader mode as above, then run it once. Leave the USB cable connected through verification.
+Keep the same terminal session and check that `echo "$image"` points to your chosen binary. The **next command erases the old firmware**. Re-enter bootloader mode as above, then run it once. Leave the USB cable connected through verification.
 
 ```sh
-./target/isp55e0 -f dist/firmware/MakroPad-RGB.bin
+./target/isp55e0 -f "${image:?Choose the image in step 2 first}"
 ```
 
 Look for `Firmware is good` before assuming success. If verification fails, stop and check the board, image and connection. After a successful verification, reconnect normally without bridging SW2. Run `dist/MakroPad.app/Contents/MacOS/makropad --check`. The app should report `Palette`. Check the six positions in a safe test window, both rotation directions, double-click switching and a six-second LED preview.

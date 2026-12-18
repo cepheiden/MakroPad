@@ -2,12 +2,18 @@
 
 **Version 1.02** wurde auf dem CH552 installiert und durch den Bootloader geprüft. Das Gerät startet als MakroPad RGB. Die Reihenfolge der sechs LEDs wurde am Pad bestätigt, von links nach rechts, zuerst die obere Reihe. Die Pinbelegung folgt dem [PadKit-Referenzmodell](https://github.com/denniswjpg/padkit/blob/cc10519289225cc314206a21d0d89b502a528bf8/firmware). Die Originalfirmware wurde beim ersten Flash überschrieben. Ein Backup der Originalfirmware liegt nicht vor.
 
+## Öffentliches Startprofil
+
+Das [Download-Paket](https://github.com/cepheiden/MakroPad/releases/tag/rgb-v1.02) enthält auf jeder Ebene F13 bis F18 und Lautstärke links/rechts. Die Tastentabelle ist der einzige Unterschied im Binärvergleich mit der auf dem Referenzpad getesteten Firmware. Das öffentliche Image wurde separat kompiliert und offline geprüft. Vor dem Flashen [Pinbelegung und Anleitung](../docs/firmware.md) prüfen. Die USB-Kennung allein reicht nicht.
+
+Mit `./firmware/build.sh --public` entsteht das neutrale Image unter `dist/firmware-public/` ohne Zugriff auf den Mac-Entwurf. Der Build ohne Parameter verwendet den lokalen Entwurf.
+
 ## Bedienung
 
 - Beim Einschalten startet das Pad auf Ebene 1. Ein Doppelklick schaltet zyklisch durch die drei Ebenen. Die Standardfarben sind Blau, Rot und Weiß. Jede der sechs LEDs kann pro Ebene unabhängig eingestellt werden. Bei USB-Ruhezustand wird das Licht ausgeschaltet, beim Aufwachen kehrt die gewählte Farbe zurück.
 - Die zweite Betätigung muss innerhalb von 350 ms nach dem ersten Loslassen beginnen. Ein einzelner Klick sendet nach 350 ms die USB-Stummtaste. Ab 800 ms gilt der Druck als Halten und wird ignoriert. Der Mac muss die Stummtaste am aktuellen Audioausgang unterstützen. Die BetterDisplay-Funktion der bisherigen App kommt bei dieser Firmware nicht zum Einsatz.
 - Es gibt keine Mac-Einblendung. Der Reglerdruck und die Ebenen arbeiten im Gerät. Tasten und Drehrichtungen senden einzelne kurze HID-Aktionen oder ganze Folgen mit bis zu fünf Schritten. Gedrückthalten einer Taste erzeugt keine Wiederholung.
-- Die Belegung beim Einschalten entspricht dem Mac-Entwurf zum Zeitpunkt des Builds. Freie Positionen von Rot übernehmen jeweils Blau. Eigene Belegungen auf Rot haben Vorrang. Freie Positionen von Blau und Weiß senden nichts.
+- Beim persönlichen Build entspricht die Belegung beim Einschalten dem Mac-Entwurf zum Zeitpunkt des Builds. Freie Positionen von Rot übernehmen jeweils Blau. Eigene Belegungen auf Rot haben Vorrang. Freie Positionen von Blau und Weiß senden nichts.
 - MakroPad ab 0.6.0 erkennt die programmierbaren LEDs an 1189:8890 mit bcdDevice 0x0102 und 32-Byte-OUT-Endpunkt. Die ältere RGB-Variante 0x0101 unterstützt nur die festen Standardfarben. „Alle Profile senden“ überträgt nach Bestätigung alle drei Entwürfe in den Arbeitsspeicher. Bei Stromverlust gelten wieder die einkompilierten Belegungen. Der Mac speichert die Entwürfe weiterhin lokal. Eine Bestätigung des USB-Versands garantiert keine Rückmeldung der Firmware.
 
 ## Erstellen und prüfen

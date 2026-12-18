@@ -19,6 +19,12 @@ open dist/MakroPad.app
 
 Schließe nur ein Pad an. Du kannst die App mit der unterstützten Originalfirmware verwenden. Ein Flash löscht die Originalfirmware. Ein Werksabbild liegt nicht vor. Gleiche USB-IDs garantieren keine identische Verdrahtung.
 
+## Optionale RGB-Firmware
+
+Für die geprüfte Platinenvariante gibt es ein [fertiges Firmware-Paket](https://github.com/cepheiden/MakroPad/releases/tag/rgb-v1.02). Der Download enthält eine Binärdatei, Prüfsummen und eine Kurzanleitung. Die drei Ebenen starten mit F13 bis F18 und Lautstärke am Regler. Nach dem Ausstecken gelten wieder diese Startbelegungen. Die LED-Farben bleiben gespeichert. Die Mac-App wird separat aus dem Quellcode gebaut.
+
+**Vor dem Flashen** Chip und [Pinbelegung](docs/firmware.md) prüfen. Die USB-Kennung allein reicht nicht aus. Das Flashen ersetzt die Werksfirmware. Bei Zweifeln die Originalfirmware beibehalten.
+
 ## Vorlagen für Coding-Agents
 
 Wähle die gewünschte Ebene und dann „Vorlagen“ → „Claude Code CLI“ oder „Codex CLI“. Eine Vorlage ersetzt nur den lokalen Entwurf dieser Ebene. Mit dem Rückgängig-Pfeil lässt sich das zurücknehmen. Prüfe alle Ebenen vor „Alle Profile senden …“. Öffne die CLI im Terminal und gib ihr den Fokus. Die Tasten senden Tastenkürzel, starten keine CLI und schicken keine Prompts ab.

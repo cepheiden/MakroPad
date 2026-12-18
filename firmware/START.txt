@@ -1,0 +1,30 @@
+MakroPad RGB 1.02  /  CH552G  /  USB 1189:8890
+https://github.com/cepheiden/MakroPad/releases/tag/rgb-v1.02
+
+ENGLISH
+Only for the verified six-key, one-knob CH552G pin layout. The USB ID alone
+does not identify the wiring. Flashing erases the factory application.
+No factory backup is included. Check the pin map and follow the instructions
+before using the .bin file with the separate programmer. No Mac app is in this ZIP.
+
+DEUTSCH
+Nur für die geprüfte CH552G-Pinbelegung mit sechs Tasten und einem Drehregler.
+Die USB-Kennung allein genügt nicht. Das Flashen löscht die Werksfirmware.
+Ein Werksabbild ist nicht enthalten. Vorab Pinbelegung und Anleitung prüfen.
+Das separate Flash-Tool verwendet die .bin-Datei. Die Mac-App ist separat erhältlich.
+
+Pin map / Pinbelegung und Anleitung
+https://github.com/cepheiden/MakroPad/blob/rgb-v1.02/docs/firmware.md
+
+Startup / Startbelegung
+Top / Oben        F13   F14   F15
+Bottom / Unten    F16   F17   F18
+Turn / Drehen     Volume down & up / Leiser & lauter
+Click / Klick     Mute / Stumm
+Double-click      Layer / Ebene 1 -> 2 -> 3 -> 1
+
+Colors persist. Keymap changes sent by the app reset on power loss.
+Farben bleiben gespeichert. Nach Stromverlust gilt wieder die Startbelegung.
+
+CC BY-SA 3.0. Based on PadKit and Stefan Wagner's CH552 USB / NeoPixel stack.
+See LICENSE and ATTRIBUTION.md for changes and credits.
