@@ -1,0 +1,28 @@
+[package]
+name = "makropad"
+version = "0.8.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/cepheiden/MakroPad"
+
+[dependencies]
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = ["NSString","NSGeometry","NSProcessInfo"] }
+objc2-app-kit = { version = "0.3", default-features = false, features = ["NSStatusBar","NSStatusBarButton","NSStatusItem","NSMenu","NSImage","NSButton","NSPanel","NSWindow","NSGraphics","NSColor","NSScreen","NSResponder","NSText","NSView","NSControl","NSTextField","NSFont","objc2-core-graphics","objc2-quartz-core"] }
+objc2-quartz-core = { version = "0.3", default-features = false, features = ["CALayer", "objc2-core-graphics", "objc2-core-foundation"] }
+core-foundation-sys = "0.8"
+core-foundation = "0.10"
+global-hotkey = "0.11.0"
+muda = { version = "0.22", default-features = false }
+rusb = { version = "0.9.4", features = ["vendored"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tao = "0.38"
+wry = { version = "0.58", default-features = false }
+hidapi = { version = "2.6", features = ["macos-shared-device"] }
+
+[profile.release]
+strip = true
+
+[features]
+smoke-test = []

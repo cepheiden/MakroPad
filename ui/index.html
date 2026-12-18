@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>MakroPad</title>
+<style>/*STYLES*/</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 36 36" width="36" height="36" fill="none"><rect width="36" height="36" rx="10" fill="#163a37"/><g fill="#f3fffa"><rect x="7" y="7" width="9.5" height="9.5" rx="2.8"/><rect x="7" y="19.5" width="9.5" height="9.5" rx="2.8"/><rect x="19.5" y="19.5" width="9.5" height="9.5" rx="2.8"/></g><circle cx="24.25" cy="11.75" r="5" fill="#79ecc1"/></svg>MakroPad</div>
+  <span class="device">6 Tasten · 1 Drehregler</span>
+  <button id="mode" title="Ebenenwechsel und LED einrichten">Regler &amp; LED</button>
+  <span id="status" role="status">Suche Pad …</span>
+  <button class="icon" id="help" title="So funktioniert MakroPad" aria-label="Hilfe"></button>
+</header>
+<main>
+<section>
+  <div id="tools">
+    <div id="layers" class="segments" aria-label="Ebene"></div>
+    <div class="presets"><button id="template"></button><div id="menu" hidden></div></div>
+  </div>
+  <div class="canvas">
+    <div id="pad">
+      <div id="keys"></div>
+      <div class="dial">
+        <div class="lights"><i></i><i></i><i></i></div>
+        <button id="knob" aria-label="Drehregler bearbeiten" title="Drehregler drücken"><span></span></button>
+        <div class="markers"><span>−</span><span>+</span></div>
+      </div>
+    </div>
+  </div>
+  <div id="dialTitle">Drehregler <span id="hint"></span></div>
+  <div id="turns"></div>
+</section>
+<aside>
+  <div class="heading"><span id="badge"></span><h2 id="title"></h2><button class="icon" id="undo" aria-label="Rückgängig" title="Letzte Änderung rückgängig machen"></button></div>
+  <div id="editor"></div>
+  <div class="note" id="note"></div>
+</aside>
+</main>
+<footer>
+  <div id="local" role="status">Lokaler Entwurf</div>
+  <label id="lockOption" hidden title="Gilt für alle Ebenen, solange MakroPad läuft. Beim Entsperren leuchtet wieder die aktive Ebene.">
+    <input id="lockLeds" type="checkbox" role="switch" disabled>
+    LEDs beim Sperren ausschalten
+  </label>
+  <button class="primary" id="review" disabled></button>
+</footer>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<div id="toast" role="status" hidden></div>
+<script>/*SCRIPT*/</script>
+</body>
+</html>
