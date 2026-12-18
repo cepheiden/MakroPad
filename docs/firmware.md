@@ -87,4 +87,4 @@ The reference unit was flashed with a local variant of this programmer that also
 
 ## 6. Everyday changes
 
-Open **LED-Farben** to save colors. They survive a power cycle. **Alle Profile senden …** updates the keymap in RAM until the next power cycle. Re-send it as needed. Only rebuild and flash again if you want to replace the compiled boot map. The agent presets do not submit text or change permission settings.
+Open **LED colors** to save colors. They survive a power cycle. **Send all profiles …** updates the keymap in RAM until the next power cycle. Re-send it as needed. Only rebuild and flash again if you want to replace the compiled boot map. The agent presets do not submit text or change permission settings.

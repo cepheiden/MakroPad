@@ -6,7 +6,7 @@ A Rust menu bar app for a USB macropad with six keys and a rotary encoder. Pick 
 
 ![The MakroPad editor showing a six-key layout, three layers, a rotary encoder and a screen-lock switch](docs/images/editor.png)
 
-The UI is in German and labels keys for a German QWERTZ keyboard. Screenshots use the actual WebKit interface with sample data. The app works locally and sends USB HID reports. It does not need an AI account, an API key or a background service.
+**Language** · Use the globe at the top right to choose English, Deutsch, Español, Français, Italiano, Português or Türkçe. By default MakroPad uses the first supported language in your macOS preferences and falls back to English. Your selection is saved on this Mac and also updates the menu bar. Switching languages preserves your keymap, undo history and colors. Physical key labels still use German QWERTZ. Screenshots use the actual WebKit interface with sample data. The app works locally and sends USB HID reports. It does not need an AI account, an API key or a background service.
 
 ## Check your board first
 
@@ -37,14 +37,14 @@ open dist/MakroPad.app
 
 You can move the app to your Applications folder. To check the connected device without writing to it, run `dist/MakroPad.app/Contents/MacOS/makropad --check` before moving it.
 
-1. Connect **one** pad. Select an **Ebene** (layer), then **Vorlagen** (presets). Selecting a preset replaces that layer in the local draft. The undo arrow restores the previous draft.
-2. Select a key or a turn direction. Use **Kürzel aufnehmen** to record a shortcut. On stock firmware choose **Auf Pad übertragen …**, check the selected positions and confirm. Start with one harmless shortcut.
-3. On RGB firmware review all three layers before **Alle Profile senden …**. Blank positions on layer 2 inherit layer 1. Blank positions on layers 1 and 3 send nothing. A single knob click mutes. Double-click within 350 ms to cycle through the layers.
+1. Connect **one** pad. Pick a layer, then open **Presets**. Selecting a preset replaces that layer in the local draft. The undo arrow restores the previous draft.
+2. Select a key or a turn direction. Use **Record shortcut** to record a shortcut. On stock firmware choose **Send to pad …**, check the selected positions and confirm. Start with one harmless shortcut.
+3. On RGB firmware review all three layers before **Send all profiles …**. Blank positions on layer 2 inherit layer 1. Blank positions on layers 1 and 3 send nothing. A single knob click mutes. Double-click within 350 ms to cycle through the layers.
 4. Close the window to leave the app in the menu bar. Click the six-square icon to reopen it. Quit with ⌘Q. After a restart, open the app again for Mac-side features.
 
 ## Coding agent presets
 
-Choose **Claude Code CLI** or **Codex CLI** under **Vorlagen**. These are keyboard shortcuts for a focused interactive terminal. They do not launch the CLI or submit prompts. Check terminal focus before using them. Custom bindings, terminal settings and open dialogs can change their effects.
+Choose **Claude Code CLI** or **Codex CLI** under **Presets**. These are keyboard shortcuts for a focused interactive terminal. They do not launch the CLI or submit prompts. Check terminal focus before using them. Custom bindings, terminal settings and open dialogs can change their effects.
 
 | Key | Claude Code CLI | Codex CLI |
 | --- | --- | --- |
@@ -62,9 +62,9 @@ The rotary keys navigate history, multiline text or menus depending on focus. Se
 
 ## Per-key RGB and screen lock
 
-On RGB 1.02 choose **LED-Farben**, select one key or **Alle 6 Tasten** and pick a color. **Vorschau** previews for six seconds. **Auf Pad speichern** saves the six colors for that layer. Black turns a key off.
+On RGB 1.02 choose **LED colors**, select one key or **All 6 keys** and pick a color. **Preview** previews for six seconds. **Save to pad** saves the six colors for that layer. Black turns a key off.
 
-**LEDs beim Sperren ausschalten** is enabled by default. Change it in the window or the menu bar. The app refreshes a temporary black preview every two seconds while locked and ends it on unlock. Switching layers while locked can briefly show the new color. This never saves black over your palette.
+**Turn off LEDs on lock** is enabled by default. Change it in the window or the menu bar. The app refreshes a temporary black preview every two seconds while locked and ends it on unlock. Switching layers while locked can briefly show the new color. This never saves black over your palette.
 
 ![Per-key RGB editor with six sample colors](docs/images/colors.png)
 
@@ -74,10 +74,10 @@ On RGB 1.02 choose **LED-Farben**, select one key or **Alle 6 Tasten** and pick 
 cargo test --release --locked
 cargo clippy --release --all-targets --locked -- -D warnings
 cargo run --release --features smoke-test --locked
-swift tests/render.swift
+swift tests/render.swift en
 ```
 
-The smoke test uses a temporary draft and mock USB writes. Screenshots land in `target/screenshots/`. Normal preferences live in `~/Library/Application Support/MakroPad/`. Keep your local files, generated profiles and compiled firmware private if they contain personal shortcuts.
+The smoke test uses a temporary draft and mock USB writes. Screenshots land in `target/screenshots/en/`. Replace `en` with `de`, `es`, `fr`, `it`, `pt` or `tr` to capture a different language. Normal preferences live in `~/Library/Application Support/MakroPad/`. Keep your local files, generated profiles and compiled firmware private if they contain personal shortcuts.
 
 ## Credits and licenses
 

@@ -1,4 +1,6 @@
+use crate::i18n::t;
 mod audio;
+mod i18n;
 mod indicator;
 mod layers;
 mod menu_bar;
@@ -44,6 +46,9 @@ enum Request {
     TestMenu,
     #[cfg(feature = "smoke-test")]
     TestClose,
+    Language {
+        code: String,
+    },
     ToggleLock,
     Load,
     Status,
@@ -88,7 +93,7 @@ fn draft_path() -> Result<PathBuf, String> {
         .join(format!("makropad-test-{}", std::process::id()))
         .into_os_string();
     #[cfg(not(feature = "smoke-test"))]
-    let home = std::env::var_os("HOME").ok_or("Kein Benutzerordner gefunden.")?;
+    let home = std::env::var_os("HOME").ok_or(t("noHome"))?;
     Ok(PathBuf::from(home).join("Library/Application Support/MakroPad/Entwurf.json"))
 }
 
@@ -150,60 +155,71 @@ fn activate(
     lights: &mut Indicator,
     target: Option<u8>,
 ) -> Result<(), String> {
-    let draft = load()?.ok_or("Bitte zuerst eine Ebene einrichten.")?;
-    let n = target
-        .or_else(|| rt.next(&draft))
-        .ok_or("Lege zuerst eine weitere Ebene an.")?;
+    let draft = load()?.ok_or(t("assign"))?;
+    let n = target.or_else(|| rt.next(&draft)).ok_or(t("another"))?;
     rt.switch(&draft, n)?;
     lights.start(n, Instant::now());
     send(view, "switched", json!(n));
     Ok(())
 }
 
+fn app_menu() -> Menu {
+    Menu::with_items(&[
+        &Submenu::with_items(
+            "MakroPad",
+            true,
+            &[
+                &Item::about(Some(t("about")), None),
+                &Item::separator(),
+                &Item::hide(Some(t("hide"))),
+                &Item::quit(Some(t("quit"))),
+            ],
+        )
+        .unwrap(),
+        &Submenu::with_items(
+            t("window"),
+            true,
+            &[
+                &Item::minimize(Some(t("minimize"))),
+                &Item::close_window(Some(t("close"))),
+            ],
+        )
+        .unwrap(),
+    ])
+    .unwrap()
+}
+
 fn main() -> Result<(), String> {
+    i18n::select("auto");
     if std::env::args().nth(1).as_deref() == Some("--check") {
         audio::check();
         return usb::check_access();
     }
     if std::env::args().nth(1).as_deref() == Some("--export-rgb") {
-        let draft = load()?.ok_or("Kein gespeicherter Entwurf.")?;
+        let draft = load()?.ok_or(t("noDraft"))?;
         print!("{}", rgb::header(&draft)?);
         return Ok(());
     }
+    let mut rt = Runtime::load()?;
+    let mut language = i18n::select(rt.language.as_deref().unwrap_or("auto"));
     let events = EventLoopBuilder::<Message>::with_user_event().build();
+    #[cfg(feature = "smoke-test")]
+    let size = LogicalSize::new(900., 590.);
+    #[cfg(not(feature = "smoke-test"))]
+    let size = LogicalSize::new(1000., 640.);
     let window = WindowBuilder::new()
         .with_title("MakroPad")
-        .with_inner_size(LogicalSize::new(1000., 640.))
+        .with_inner_size(size)
         .with_min_inner_size(LogicalSize::new(900., 590.))
         .build(&events)
         .map_err(|e| e.to_string())?;
-    let menu = Menu::with_items(&[
-        &Submenu::with_items(
-            "MakroPad",
-            true,
-            &[
-                &Item::about(Some("Über MakroPad"), None),
-                &Item::separator(),
-                &Item::hide(Some("MakroPad ausblenden")),
-                &Item::quit(Some("MakroPad beenden")),
-            ],
-        )
-        .unwrap(),
-        &Submenu::with_items(
-            "Fenster",
-            true,
-            &[
-                &Item::minimize(Some("Minimieren")),
-                &Item::close_window(Some("Schließen")),
-            ],
-        )
-        .unwrap(),
-    ])
-    .unwrap();
+    let mut menu = app_menu();
     menu.init_for_nsapp();
     let html = include_str!("../ui/index.html")
         .replace("/*STYLES*/", include_str!("../ui/app.css"))
-        .replace("/*SCRIPT*/", include_str!("../ui/app.js"));
+        .replace("/*SCRIPT*/", include_str!("../ui/app.js"))
+        .replace("/*CATALOG*/", i18n::JSON)
+        .replace("/*LOCALE*/", language);
     #[cfg(feature = "smoke-test")]
     let html = html.replace(
         "</body>",
@@ -229,7 +245,6 @@ fn main() -> Result<(), String> {
         .with_html(html)
         .build(&window)
         .map_err(|e| e.to_string())?;
-    let mut rt = Runtime::load()?;
     #[cfg(not(feature = "smoke-test"))]
     screen_lock::start(rt.leds_off_on_lock);
     let menu_bar = menu_bar::MenuBar::new(events.create_proxy(), rt.leds_off_on_lock)?;
@@ -297,7 +312,9 @@ fn main() -> Result<(), String> {
                 let _ = lights.stop();
                 return;
             }
-            Event::UserEvent(Message::Key(state, time)) if registered && rt.enabled && !busy && !rgb_pad => {
+            Event::UserEvent(Message::Key(state, time))
+                if registered && rt.enabled && !busy && !rgb_pad =>
+            {
                 match state {
                     HotKeyState::Pressed => gesture = press.down(time),
                     HotKeyState::Released => gesture = press.up(time),
@@ -329,9 +346,44 @@ fn main() -> Result<(), String> {
                     assert!(!Runtime::load().unwrap().leds_off_on_lock);
                     menu_bar.test_click(2);
                 }
+                Ok(Request::Language { code }) => {
+                    let result = if i18n::supported(&code) {
+                        let next = Runtime {
+                            language: (code != "auto").then_some(code),
+                            ..rt.clone()
+                        };
+                        next.save().map(|()| {
+                            rt = next;
+                            language = i18n::select(rt.language.as_deref().unwrap_or("auto"));
+                            menu_bar.localize();
+                            menu = app_menu();
+                            menu.init_for_nsapp();
+                            #[cfg(feature = "smoke-test")]
+                            {
+                                assert_eq!(Runtime::load().unwrap().language, rt.language);
+                                assert_eq!(menu_bar.lock.text(), t("lock"));
+                                assert!(menu_bar.lock.is_checked());
+                            }
+                        })
+                    } else {
+                        Err(t("badRequest").to_owned())
+                    };
+                    send(
+                        &view,
+                        "language",
+                        json!({"code":rt.language, "resolved":language}),
+                    );
+                    if let Err(error) = result {
+                        report_error(format!("{} · {error}", t("saveFail")));
+                    }
+                }
                 Ok(Request::ToggleLock) => {
                     let enabled = !rt.leds_off_on_lock;
-                    let result = Runtime { leds_off_on_lock: enabled, ..rt.clone() }.save();
+                    let result = Runtime {
+                        leds_off_on_lock: enabled,
+                        ..rt.clone()
+                    }
+                    .save();
                     if result.is_ok() {
                         rt.leds_off_on_lock = enabled;
                         #[cfg(not(feature = "smoke-test"))]
@@ -341,13 +393,13 @@ fn main() -> Result<(), String> {
                     send(&view, "lockSetting", json!(rt.leds_off_on_lock));
                     if let Err(error) = result {
                         let _ = completion.send_event(Message::Open);
-                        report_error(format!("LED-Einstellung konnte nicht gespeichert werden. {error}"));
+                        report_error(format!("{} · {error}", t("saveFail")));
                     }
                 }
                 #[cfg(feature = "smoke-test")]
                 Ok(Request::Click) => {
-                    for state in [HotKeyState::Pressed,HotKeyState::Released] {
-                        let _ = completion.send_event(Message::Key(state,Instant::now()));
+                    for state in [HotKeyState::Pressed, HotKeyState::Released] {
+                        let _ = completion.send_event(Message::Key(state, Instant::now()));
                     }
                 }
                 #[cfg(feature = "smoke-test")]
@@ -365,6 +417,11 @@ fn main() -> Result<(), String> {
                     std::process::exit(1);
                 }
                 Ok(Request::Load) => {
+                    send(
+                        &view,
+                        "language",
+                        json!({"code":rt.language, "resolved":language}),
+                    );
                     send(&view, "lockSetting", json!(rt.leds_off_on_lock));
                     match load() {
                         Ok(draft) => {
@@ -374,7 +431,7 @@ fn main() -> Result<(), String> {
                         }
                         Err(e) => send(&view, "loadError", json!(e)),
                     }
-                },
+                }
                 Ok(Request::Status) if !busy => {
                     #[cfg(feature = "smoke-test")]
                     send(&view, "status", Value::Null);
@@ -405,7 +462,14 @@ fn main() -> Result<(), String> {
                             rt.sent = Default::default();
                             press = Press::default();
                         }
-                        send(&view, "status", json!(error));
+                        let status = error.as_deref().map(|message| {
+                            if message == t("noPad") {
+                                "offline"
+                            } else {
+                                message
+                            }
+                        });
+                        send(&view, "status", json!(status));
                     }
                 }
                 Ok(Request::Save { draft }) if writable => {
@@ -417,8 +481,7 @@ fn main() -> Result<(), String> {
                 Ok(Request::Knob { enabled }) if !busy => {
                     let result = (|| -> Result<(), String> {
                         if enabled && !registered {
-                            register(&manager)
-                                .map_err(|e| format!("Ctrl + Option + F19 ist nicht verfügbar: {e}"))?;
+                            register(&manager).map_err(|e| format!("{} · {e}", t("hotkey")))?;
                             registered = true;
                         }
                         rt.configure(enabled)?;
@@ -431,7 +494,9 @@ fn main() -> Result<(), String> {
                         Ok(())
                     })();
                     if !rt.enabled && registered {
-                        if !cfg!(feature="smoke-test"){let _ = manager.unregister(hotkey());}
+                        if !cfg!(feature = "smoke-test") {
+                            let _ = manager.unregister(hotkey());
+                        }
                         registered = false;
                     }
                     runtime_status(&view, &rt, registered);
@@ -450,7 +515,9 @@ fn main() -> Result<(), String> {
                         let _ = proxy.send_event(Message::Colors(result));
                     });
                 }
-                Ok(Request::Rgb { draft }) if !busy && (rgb_pad || cfg!(feature="smoke-test")) => {
+                Ok(Request::Rgb { draft })
+                    if !busy && (rgb_pad || cfg!(feature = "smoke-test")) =>
+                {
                     let proxy = completion.clone();
                     busy = true;
                     std::thread::spawn(move || {
@@ -458,20 +525,14 @@ fn main() -> Result<(), String> {
                         let _ = proxy.send_event(Message::Finished(result));
                     });
                 }
-                Ok(Request::Rgb { .. }) => send(&view, "error", json!("RGB-Pad nicht verfügbar.")),
+                Ok(Request::Rgb { .. }) => send(&view, "error", json!(t("noRgb"))),
                 Ok(Request::Apply { layer, bindings }) if !busy => {
                     if rt.enabled {
                         if layer != rt.active
                             || bindings[7].is_some()
                             || bindings.iter().flatten().any(|a| a == &protocol::trigger())
                         {
-                            send(
-                                &view,
-                                "finished",
-                                json!(
-                                    "Bitte die aktive Ebene prüfen. Der Reglerdruck und Ctrl + Option + F19 sind reserviert."
-                                ),
-                            );
+                            send(&view, "finished", json!(t("reserved")));
                             return;
                         }
 
@@ -482,12 +543,12 @@ fn main() -> Result<(), String> {
                     let proxy = completion.clone();
                     busy = true;
                     std::thread::spawn(move || {
-                        let result =
-                            protocol::encode(layer, &bindings).and_then(|packets| usb::write(&packets));
+                        let result = protocol::encode(layer, &bindings)
+                            .and_then(|packets| usb::write(&packets));
                         let _ = proxy.send_event(Message::Finished(result));
                     });
                 }
-                Err(e) => send(&view, "error", json!(format!("Fehlerhafte Anfrage: {e}"))),
+                Err(e) => send(&view, "error", json!(format!("{} · {e}", t("badRequest")))),
                 _ => {}
             },
             _ => {}
@@ -496,11 +557,11 @@ fn main() -> Result<(), String> {
         if let Some(action) = gesture.or_else(|| press.tick(now)) {
             let result = match action {
                 Gesture::Next => activate(&view, &mut rt, &mut lights, None),
-                Gesture::Mute if cfg!(feature="smoke-test") => {
-                    send(&view,"muted",Value::Null);
+                Gesture::Mute if cfg!(feature = "smoke-test") => {
+                    send(&view, "muted", Value::Null);
                     Ok(())
                 }
-                Gesture::Mute => mute.send(()).map_err(|_| "Audiofehler".into()),
+                Gesture::Mute => mute.send(()).map_err(|_| t("audioError").into()),
             };
             if let Err(e) = result {
                 report_error(e);

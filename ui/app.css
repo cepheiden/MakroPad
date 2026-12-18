@@ -79,7 +79,7 @@ footer,
 header,
 footer {
   padding: 0 26px;
-  gap: 18px;
+  gap: 12px;
   border-bottom: 1px solid var(--line);
 }
 .brand {
@@ -332,7 +332,16 @@ section::before {
   position: absolute;
   inset: 4%;
   border-radius: 50%;
-  background: conic-gradient(from 25deg, #475257, #2a3338, #505d61, #2d373c, #515d60, #2e373c, #475257);
+  background: conic-gradient(
+    from 25deg,
+    #475257,
+    #2a3338,
+    #505d61,
+    #2d373c,
+    #515d60,
+    #2e373c,
+    #475257
+  );
   box-shadow:
     inset 0 1px 2px #ffffff7d,
     0 1px 4px #000;
@@ -896,4 +905,52 @@ dialog:has(#paletteBox) {
   line-height: 18px;
   color: var(--muted);
   font-size: 13px;
+}
+
+.locale {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 9px;
+  color: #35544e;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+.locale select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.locale:focus-within {
+  outline: 3px solid #45c2a5;
+  outline-offset: 2px;
+}
+.locale:hover {
+  background: #f0f5f4;
+}
+#status,
+.locale,
+#mode {
+  flex-shrink: 0;
+}
+@media (max-width: 990px) {
+  .device {
+    display: none;
+  }
+}
+dialog .row {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#local {
+  min-width: 0;
+}
+#turns button span {
+  min-width: 0;
+  white-space: normal;
 }

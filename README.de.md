@@ -4,7 +4,13 @@ Konfigurations-App für das USB-Pad mit der Kennung `1189:8890`, sechs Tasten in
 
 [English](README.md) · [Firmware und Pinbelegung](docs/firmware.md) · [MIT-Lizenz der App](LICENSE)
 
-![Editor mit Beispielbelegung](docs/images/editor.png)
+![Editor mit Beispielbelegung](docs/images/de/editor.png)
+
+## Sprache auswählen
+
+Über die Weltkugel oben rechts wechselst du sofort zwischen Deutsch, Englisch, Spanisch, Französisch, Italienisch, Portugiesisch und Türkisch. Mit „Wie macOS“ verwendet die App die erste unterstützte Sprache deiner Mac-Einstellungen. Falls keine passt, erscheint Englisch. Die Auswahl gilt auch für das Menüleistensymbol und bleibt auf diesem Mac gespeichert.
+
+Tastenbelegungen, LED-Farben und der Rückgängig-Verlauf bleiben beim Sprachwechsel erhalten. Die physischen Tasten sind weiterhin nach deutschem QWERTZ beschriftet.
 
 ## Installation
 
@@ -41,7 +47,7 @@ Wähle die gewünschte Ebene und dann „Vorlagen“ → „Claude Code CLI“ o
 
 Je nach Fokus navigiert der Regler durch Verlauf, Textzeilen oder Menüs. Die Zuordnung folgt den Standardkürzeln von [Claude Code](https://code.claude.com/docs/en/interactive-mode) und [Codex CLI 0.178.0](https://github.com/openai/codex/blob/rust-v0.178.0/codex-rs/tui/src/keymap.rs). Terminal und eigene Einstellungen können die Funktion verändern.
 
-![Claude-Code-Vorlage mit Beispielbelegung](docs/images/claude.png)
+![Claude-Code-Vorlage mit Beispielbelegung](docs/images/de/claude.png)
 
 ## Firmware-Varianten
 
@@ -101,6 +107,6 @@ dist/MakroPad.app/Contents/MacOS/makropad --check
 open dist/MakroPad.app
 ```
 
-Der Oberflächentest mit `smoke-test` läuft in einem separaten temporären Entwurf und ersetzt die USB-Ausgabe vollständig durch eine Paketprüfung. Der Aufruf mit `--led-test` startet die normale App mit einer Lichtprobe für Ebene 3. Der Aufruf mit `--check` öffnet die Konfigurationsschnittstelle des echten Pads und gibt sie ohne Schreibvorgang wieder frei. Optional rendert `swift tests/render.swift` die Oberfläche mit simuliertem Verbindungsstatus nach `target/screenshots/`.
+Der Oberflächentest mit `smoke-test` läuft in einem separaten temporären Entwurf und ersetzt die USB-Ausgabe vollständig durch eine Paketprüfung. Der Aufruf mit `--led-test` startet die normale App mit einer Lichtprobe für Ebene 3. Der Aufruf mit `--check` öffnet die Konfigurationsschnittstelle des echten Pads und gibt sie ohne Schreibvorgang wieder frei. Optional rendert `swift tests/render.swift` die Oberfläche mit simuliertem Verbindungsstatus nach `target/screenshots/de/`.
 
 Die Paketstruktur folgt [ch57x-keyboard-tool 1.8.0](https://docs.rs/crate/ch57x-keyboard-tool/1.8.0/source/src/keyboard/k8890.rs) von Mikhail Trishchenkov, siehe [MIT-Lizenz](LICENSE-ch57x).

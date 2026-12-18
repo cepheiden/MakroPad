@@ -8,9 +8,11 @@
   <key>CFBundleIdentifier</key><string>de.zeynelvibe.makropad</string>
   <key>CFBundleIconFile</key><string>MakroPad</string>
   <key>CFBundleDevelopmentRegion</key><string>de</string>
+  <key>CFBundleLocalizations</key>
+  <array><string>de</string><string>en</string><string>es</string><string>fr</string><string>it</string><string>pt</string><string>tr</string></array>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>0.8.0</string>
-  <key>CFBundleVersion</key><string>11</string>
+  <key>CFBundleShortVersionString</key><string>0.9.0</string>
+  <key>CFBundleVersion</key><string>12</string>
   <key>NSHighResolutionCapable</key><true/>
 </dict>
 </plist>

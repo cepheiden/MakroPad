@@ -1,3 +1,4 @@
+use crate::i18n::t;
 use crate::{Message, Request};
 use muda::{CheckMenuItem, ContextMenu, Menu, MenuEvent, MenuItem, PredefinedMenuItem};
 use objc2::{MainThreadMarker, rc::Retained};
@@ -9,26 +10,27 @@ use tao::event_loop::EventLoopProxy;
 pub struct MenuBar {
     _item: Retained<NSStatusItem>,
     _menu: Menu,
+    open: MenuItem,
+    quit: PredefinedMenuItem,
     pub lock: CheckMenuItem,
 }
 
 impl MenuBar {
     pub fn new(proxy: EventLoopProxy<Message>, enabled: bool) -> Result<Self, String> {
-        let mtm = MainThreadMarker::new().ok_or("Menüleiste benötigt den Hauptthread.")?;
-        let open = MenuItem::new("MakroPad öffnen", true, None);
-        let lock = CheckMenuItem::new("LEDs beim Sperren ausschalten", true, enabled, None);
+        let mtm = MainThreadMarker::new().ok_or(t("uiError"))?;
+        let open = MenuItem::new(t("open"), true, None);
+        let lock = CheckMenuItem::new(t("lock"), true, enabled, None);
+        let quit = PredefinedMenuItem::quit(Some(t("quit")));
         let menu = Menu::with_items(&[
             &open,
             &PredefinedMenuItem::separator(),
             &lock,
             &PredefinedMenuItem::separator(),
-            &PredefinedMenuItem::quit(Some("MakroPad beenden")),
+            &quit,
         ])
         .map_err(|e| e.to_string())?;
         let item = NSStatusBar::systemStatusBar().statusItemWithLength(NSVariableStatusItemLength);
-        let button = item
-            .button(mtm)
-            .ok_or("Menüleistensymbol nicht verfügbar.")?;
+        let button = item.button(mtm).ok_or(t("uiError"))?;
         let name = NSString::from_str("MakroPad");
         button.setToolTip(Some(&name));
         if let Some(image) = NSImage::imageWithSystemSymbolName_accessibilityDescription(
@@ -58,8 +60,16 @@ impl MenuBar {
         Ok(Self {
             _item: item,
             _menu: menu,
+            open,
+            quit,
             lock,
         })
+    }
+
+    pub fn localize(&self) {
+        self.open.set_text(t("open"));
+        self.lock.set_text(t("lock"));
+        self.quit.set_text(t("quit"));
     }
 
     #[cfg(feature = "smoke-test")]

@@ -13,7 +13,8 @@
   await wait(() => ready && connected, 'IPC initialization');
   assert($('keys').children.length === 6 && $('turns').children.length === 3, 'layout');
   assert(
-    document.querySelector('aside').scrollHeight <= document.querySelector('aside').clientHeight + 1,
+    document.querySelector('aside').scrollHeight <=
+      document.querySelector('aside').clientHeight + 1,
     'clipping',
   );
   $('review').click();
@@ -57,7 +58,8 @@
   assert(document.querySelectorAll('.pick').length === 8, 'no manual knob overwrite');
   $('cancel').click();
   const receiveFromRust = window.receive;
-  let mutes = 0, reopened = false;
+  let mutes = 0,
+    reopened = false;
   window.receive = (kind, data) => {
     if (kind === 'muted') mutes++;
     else if (kind === 'reopened') reopened = true;
@@ -90,7 +92,10 @@
   await wait(() => !$('lockLeds').disabled && !$('lockLeds').checked, 'disable lock LEDs');
   send('testmenu');
   await wait(() => $('lockLeds').checked, 'menu toggles lock LEDs back on');
-  assert(savedRows[1].every((c) => htmlColor(c) === '#FF0000'), 'lock toggle preserves colors');
+  assert(
+    savedRows[1].every((c) => htmlColor(c) === '#FF0000'),
+    'lock toggle preserves colors',
+  );
   $('keys').children[2].click();
   $('mode').click();
   await wait(() => !busy && $('modal').open && $('whole'), 'read palette');
@@ -116,13 +121,26 @@
     'all keys',
   );
   for (const [name, transcript, extra, label] of [
-    ['Claude Code CLI', 18, 23, 'Aufgaben'], ['Codex CLI', 23, 18, 'Antwort kop.'],
+    ['Claude Code CLI', 18, 23, 'Aufgaben'],
+    ['Codex CLI', 23, 18, 'Antwort kop.'],
   ]) {
     const original = JSON.stringify(draft);
     $('template').click();
     [...$('menu').children].find((b) => b.textContent === name).click();
-    const expected = [[1,21],[1,transcript],[1,10],[1,25],[1,extra],[0,41],[0,82],null,[0,81]];
-    const actual = layer().map((a) => a.type === 'keys' && a.value.length === 1 ? a.value[0] : null);
+    const expected = [
+      [1, 21],
+      [1, transcript],
+      [1, 10],
+      [1, 25],
+      [1, extra],
+      [0, 41],
+      [0, 82],
+      null,
+      [0, 81],
+    ];
+    const actual = layer().map((a) =>
+      a.type === 'keys' && a.value.length === 1 ? a.value[0] : null,
+    );
     assert(JSON.stringify(expected) === JSON.stringify(actual) && layer()[7].value === 226, name);
     assert($('keys').children[4].textContent.includes(label), 'action label');
     draft.agents = null;
@@ -134,9 +152,55 @@
     $('undo').click();
     assert(JSON.stringify(draft) === original, 'undo agent preset');
   }
+  const beforeLanguages = JSON.stringify([draft, slot, step, savedRows, historyStack, runtime]);
+  const lang = $('language');
+  assert(lang.options.length === 8 && lang.value === 'auto', 'system language by default');
+  for (const [code, layerTitle] of Object.entries({
+    en: 'Layer',
+    es: 'Capa',
+    fr: 'Couche',
+    it: 'Livello',
+    pt: 'Camada',
+    tr: 'Katman',
+    de: 'Ebene',
+    auto: 'Ebene',
+  })) {
+    lang.value = code;
+    lang.dispatchEvent(new Event('change'));
+    await wait(() => !lang.disabled && lang.value === code, 'set language ' + code);
+    const expected = catalog[code === 'auto' ? 'de' : code];
+    assert(document.documentElement.lang === (code === 'auto' ? 'de' : code), 'document language');
+    assert($('layers').firstElementChild.textContent === layerTitle + ' 1', 'translated layer');
+    assert(
+      $('mode').textContent === expected.colors &&
+        $('lockOption').innerText.trim() === expected.lock,
+      'translated switches',
+    );
+    assert($('menu').children[1].textContent === expected.music, 'translated presets');
+    assert(!$('keys').innerText.includes('undefined'), 'translated keycaps');
+    for (const selector of ['header', 'footer', '#tools', '#turns']) {
+      const area = document.querySelector(selector);
+      assert(area.scrollWidth <= area.clientWidth + 1, code + ' overflow ' + selector);
+    }
+    $('help').click();
+    assert($('modal').textContent.includes(expected.lockHint), 'translated help');
+    $('cancel').click();
+    $('review').click();
+    assert($('modalTitle').textContent === expected.confirmAll, 'translated confirmation');
+    $('cancel').click();
+    $('mode').click();
+    await wait(() => !busy && $('modal').open, 'color editor ' + code);
+    assert($('previewColors').textContent === expected.preview, 'translated preview');
+    assert($('modal').scrollWidth <= $('modal').clientWidth + 1, 'dialog width ' + code);
+    $('cancel').click();
+    assert(
+      JSON.stringify([draft, slot, step, savedRows, historyStack, runtime]) === beforeLanguages,
+      'language must preserve profiles',
+    );
+  }
   receive('palette', false);
   receive('rgb', false);
-  receive('status', 'Kein Pad verbunden');
+  receive('status', 'offline');
   assert($('review').disabled, 'disconnected');
   reopened = false;
   send('testclose');

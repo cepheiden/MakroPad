@@ -116,7 +116,7 @@ fn hold_dark(
         if ok && activity.is_none() {
             activity = Some(info.beginActivityWithOptions_reason(
                 NSActivityOptions::UserInitiatedAllowingIdleSystemSleep,
-                &NSString::from_str("MakroPad bei gesperrtem Mac dunkel halten"),
+                &NSString::from_str(crate::i18n::t("lock")),
             ));
         }
         match rx.recv_timeout(refresh) {

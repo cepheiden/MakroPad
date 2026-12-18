@@ -1,3 +1,4 @@
+use crate::i18n::t;
 // A non-activating AppKit panel works even when the editor window is hidden.
 // Its timeout is independent of the much shorter USB pulse sequence.
 use crate::layers::Lights;
@@ -10,7 +11,7 @@ use objc2_foundation::{MainThreadMarker, NSPoint, NSRect, NSSize, NSString};
 use objc2_quartz_core::CALayer;
 use std::time::{Duration, Instant};
 
-const WIDTH: f64 = 164.;
+const WIDTH: f64 = 185.;
 const HEIGHT: f64 = 62.;
 const DISPLAY_TIME: Duration = Duration::from_secs(10);
 const COLORS: [[u8; 3]; 3] = [[5, 119, 84], [31, 93, 196], [117, 59, 181]];
@@ -30,7 +31,7 @@ fn rect(x: f64, y: f64, w: f64, h: f64) -> NSRect {
 
 impl Indicator {
     pub fn new() -> Result<Self, String> {
-        let mtm = MainThreadMarker::new().ok_or("Anzeige benötigt den Hauptthread.")?;
+        let mtm = MainThreadMarker::new().ok_or(t("uiError"))?;
         let frame = rect(0., 0., WIDTH, HEIGHT);
         let panel = NSPanel::initWithContentRect_styleMask_backing_defer(
             NSPanel::alloc(mtm),
@@ -57,7 +58,7 @@ impl Indicator {
         let root = NSView::initWithFrame(NSView::alloc(mtm), frame);
         panel.setContentView(Some(&root));
         root.setWantsLayer(true);
-        let background = root.layer().ok_or("Keine Anzeigefläche verfügbar.")?;
+        let background = root.layer().ok_or(t("uiError"))?;
         background.setCornerRadius(17.);
         let mut bars = Vec::new();
         for n in 0..3 {
@@ -65,7 +66,7 @@ impl Indicator {
                 NSView::initWithFrame(NSView::alloc(mtm), rect(18., 39. - n as f64 * 11., 26., 6.));
             root.addSubview(&bar);
             bar.setWantsLayer(true);
-            let line = bar.layer().ok_or("Ebenenanzeige nicht verfügbar.")?;
+            let line = bar.layer().ok_or(t("uiError"))?;
             line.setCornerRadius(3.);
             line.setBackgroundColor(Some(&NSColor::whiteColor().CGColor()));
             bars.push(line);
@@ -79,7 +80,7 @@ impl Indicator {
             field
         };
         label("MakroPad", 33., 12.);
-        let title = label("Ebene 1", 8., 20.);
+        let title = label(t("layer"), 8., 20.);
         Ok(Self {
             panel,
             background,
@@ -96,8 +97,11 @@ impl Indicator {
         let [r, g, b] = rgb.map(|c| f64::from(c) / 255.);
         let color = NSColor::colorWithSRGBRed_green_blue_alpha(r, g, b, 1.);
         self.background.setBackgroundColor(Some(&color.CGColor()));
-        self.title
-            .setStringValue(&NSString::from_str(&format!("Ebene {}", layer + 1)));
+        self.title.setStringValue(&NSString::from_str(&format!(
+            "{} {}",
+            t("layer"),
+            layer + 1
+        )));
         for (i, bar) in self.bars.iter().enumerate() {
             bar.setOpacity(if i <= layer as usize { 1. } else { 0.32 });
         }
@@ -120,7 +124,7 @@ impl Indicator {
             );
             assert_eq!(
                 self.title.stringValue().to_string(),
-                format!("Ebene {}", layer + 1)
+                format!("{} {}", t("layer"), layer + 1)
             );
         }
     }

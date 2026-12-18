@@ -1,3 +1,4 @@
+use crate::i18n::t;
 // CH57x-2 packet layout based on ch57x-keyboard-tool 1.8.0, src/keyboard/k8890.rs.
 // Copyright 2023 Mikhail Trishchenkov, MIT (see LICENSE-ch57x).
 use serde::{Deserialize, Serialize};
@@ -31,7 +32,7 @@ pub struct Draft {
 impl Draft {
     pub fn validate(&self) -> Result<(), String> {
         if self.layer > 2 {
-            return Err("Ungültige Ebene.".into());
+            return Err(t("badLayer").into());
         }
         for action in self.layers.iter().flatten().flatten() {
             action.validate()?;
@@ -52,9 +53,7 @@ impl Action {
             Self::Media(code) => matches!(code, 0xb5 | 0xb6 | 0xb7 | 0xcd | 0xe2 | 0xe9 | 0xea),
             Self::Mouse(code) => matches!(code, 1 | 2 | 4 | 8 | 16),
         };
-        valid
-            .then_some(())
-            .ok_or_else(|| "Ungültige Tastenbelegung.".into())
+        valid.then_some(()).ok_or_else(|| t("badKey").into())
     }
 }
 
@@ -67,7 +66,7 @@ fn report(data: &[u8]) -> Report {
 /// Only encode explicitly selected controls. Positions 7–12 are unused on this model.
 pub fn encode(layer: u8, bindings: &Layer) -> Result<Vec<Report>, String> {
     if layer > 2 || bindings.iter().all(Option::is_none) {
-        return Err("Keine gültige Auswahl.".into());
+        return Err(t("badSelection").into());
     }
     let level = layer + 1;
     let mut out = vec![[0; 64]]; // initialize once, before the first binding

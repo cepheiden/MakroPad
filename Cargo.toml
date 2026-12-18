@@ -1,13 +1,13 @@
 [package]
 name = "makropad"
-version = "0.8.0"
+version = "0.9.0"
 edition = "2024"
 license = "MIT"
 repository = "https://github.com/cepheiden/MakroPad"
 
 [dependencies]
 objc2 = "0.6"
-objc2-foundation = { version = "0.3", default-features = false, features = ["NSString","NSGeometry","NSProcessInfo"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["NSLocale","NSArray","NSString","NSGeometry","NSProcessInfo"] }
 objc2-app-kit = { version = "0.3", default-features = false, features = ["NSStatusBar","NSStatusBarButton","NSStatusItem","NSMenu","NSImage","NSButton","NSPanel","NSWindow","NSGraphics","NSColor","NSScreen","NSResponder","NSText","NSView","NSControl","NSTextField","NSFont","objc2-core-graphics","objc2-quartz-core"] }
 objc2-quartz-core = { version = "0.3", default-features = false, features = ["CALayer", "objc2-core-graphics", "objc2-core-foundation"] }
 core-foundation-sys = "0.8"

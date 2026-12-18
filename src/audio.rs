@@ -1,3 +1,4 @@
+use crate::i18n::t;
 // Use CoreAudio directly so short presses require no keyboard monitoring or automation access.
 use std::ffi::c_void;
 
@@ -44,7 +45,7 @@ fn read(id: u32, property: &Address) -> Result<u32, String> {
     if status == 0 && size == 4 {
         Ok(result)
     } else {
-        Err("Der Audioausgang unterstützt keine Stummschaltung.".into())
+        Err(t("noMute").into())
     }
 }
 fn output_device() -> Result<u32, String> {
@@ -68,7 +69,7 @@ fn native_mute(output: u32) -> Result<(), String> {
     if unsafe { AudioObjectSetPropertyData(output, &prop, 0, std::ptr::null(), 4, &value) } == 0 {
         Ok(())
     } else {
-        Err("Stummschaltung am aktuellen Audioausgang fehlgeschlagen.".into())
+        Err(t("noMute").into())
     }
 }
 
@@ -98,23 +99,23 @@ fn name(id: u32) -> Result<String, String> {
         )
     };
     if status != 0 || name.is_null() {
-        return Err("Audioausgang unbekannt.".into());
+        return Err(t("audioError").into());
     }
     let name = unsafe { CFString::wrap_under_create_rule(name) }.to_string();
     if name.trim().is_empty() {
-        return Err("Audioausgang ohne Namen.".into());
+        return Err(t("audioError").into());
     }
     Ok(name)
 }
 
 fn better_display(display: &str, operation: &str, parameter: &str) -> Result<String, String> {
-    let error = "BetterDisplay kann die Lautstärke dieses Ausgangs nicht steuern.";
+    let error = format!("BetterDisplay · {}", t("noVolume"));
     let result = Command::new("/Applications/BetterDisplay.app/Contents/MacOS/BetterDisplay")
         .args([operation, &format!("-name={display}"), parameter])
         .output()
-        .map_err(|_| error)?;
+        .map_err(|_| error.clone())?;
     if !result.status.success() {
-        return Err(error.into());
+        return Err(error);
     }
     Ok(String::from_utf8_lossy(&result.stdout).trim().to_owned())
 }
@@ -123,7 +124,7 @@ fn monitor_level(display: &str) -> Result<f32, String> {
         .parse::<f32>()
         .ok()
         .filter(|v| (0.0..=1.0).contains(v))
-        .ok_or("Ungültige Monitorlautstärke.".into())
+        .ok_or(t("noVolume").into())
 }
 pub fn check() {
     if let Ok(output) = output_device()
@@ -140,7 +141,7 @@ pub fn check() {
         )
         .is_err()
         {
-            println!("BetterDisplay-Lautstärke: {:?}", monitor_level(&display));
+            println!("BetterDisplay · {:?}", monitor_level(&display));
         }
     }
 }
@@ -156,7 +157,7 @@ pub fn mute() -> Result<(), String> {
     }
     // Some DisplayPort monitors expose only volume. Restore only our own saved level.
     static PREVIOUS: Mutex<Option<(String, f32)>> = Mutex::new(None);
-    let mut previous = PREVIOUS.lock().map_err(|_| "Audiofehler")?;
+    let mut previous = PREVIOUS.lock().map_err(|_| t("audioError"))?;
     let level = monitor_level(&display)?;
     if level > 0.0 {
         better_display(&display, "set", "-volume=0")?;
@@ -167,7 +168,7 @@ pub fn mute() -> Result<(), String> {
         better_display(&display, "set", &format!("-volume={v}"))?;
         *previous = None;
     } else {
-        return Err("Lautstärke ist bereits null. Drehe den Regler nach rechts.".into());
+        return Err(t("zero").into());
     }
     Ok(())
 }

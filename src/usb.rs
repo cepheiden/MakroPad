@@ -1,3 +1,4 @@
+use crate::i18n::t;
 use rusb::{Device, Direction, GlobalContext, TransferType};
 #[cfg(not(feature = "smoke-test"))]
 use std::time::Duration;
@@ -21,14 +22,14 @@ fn identify(version: rusb::Version, size: u16) -> Option<Firmware> {
 }
 
 fn find_pad() -> Result<(Device<GlobalContext>, u8, Firmware), String> {
-    let devices = rusb::devices().map_err(|e| format!("USB-Fehler: {e}"))?;
+    let devices = rusb::devices().map_err(|e| format!("{} · {e}", t("usbError")))?;
     let mut pads = devices.iter().filter(|d| {
         d.device_descriptor()
             .is_ok_and(|desc| (desc.vendor_id(), desc.product_id()) == (0x1189, 0x8890))
     });
-    let device = pads.next().ok_or("Kein Pad verbunden")?;
+    let device = pads.next().ok_or(t("noPad"))?;
     if pads.next().is_some() {
-        return Err("Bitte nur ein Makro-Pad anschließen.".into());
+        return Err(t("onePad").into());
     }
     let version = device
         .device_descriptor()
@@ -36,7 +37,7 @@ fn find_pad() -> Result<(Device<GlobalContext>, u8, Firmware), String> {
         .device_version();
     let config = device
         .config_descriptor(0)
-        .map_err(|e| format!("USB-Konfiguration: {e}"))?;
+        .map_err(|e| format!("{} · {e}", t("usbError")))?;
     for interface in config.interfaces() {
         for desc in interface.descriptors() {
             if desc.setting_number() == 0
@@ -56,7 +57,7 @@ fn find_pad() -> Result<(Device<GlobalContext>, u8, Firmware), String> {
             }
         }
     }
-    Err("Keine passende USB-Schnittstelle für dieses Pad.".into())
+    Err(t("noUsb").into())
 }
 
 #[cfg(not(feature = "smoke-test"))]
@@ -82,7 +83,7 @@ fn usb_job<T: Send + 'static>(
                     objc2::rc::autoreleasepool(|_| task());
                 }
             })
-            .expect("USB-Thread konnte nicht starten");
+            .unwrap_or_else(|e| panic!("{} · {e}", t("usbError")));
         tx
     });
     let (tx, rx) = mpsc::sync_channel(1);
@@ -90,8 +91,8 @@ fn usb_job<T: Send + 'static>(
         .send(Box::new(move || {
             let _ = tx.send(job());
         }))
-        .map_err(|_| "USB-Thread nicht verfügbar.")?;
-    rx.recv().map_err(|_| "USB-Thread beendet.")?
+        .map_err(|_| t("usbError"))?;
+    rx.recv().map_err(|_| t("usbError"))?
 }
 
 // IOHID owns the bidirectional interface on macOS. Match only the
@@ -105,15 +106,13 @@ fn open_rgb() -> Result<hidapi::HidDevice, String> {
             && d.usage() == 0x61
             && d.product_string() == Some("MakroPad RGB")
     });
-    let config = matches
-        .next()
-        .ok_or("RGB-Konfigurationsschnittstelle nicht gefunden.")?;
+    let config = matches.next().ok_or(t("noRgb"))?;
     if matches.next().is_some() {
-        return Err("Bitte nur ein RGB-Pad anschließen.".into());
+        return Err(t("onePad").into());
     }
     config
         .open_device(&api)
-        .map_err(|e| format!("RGB-Zugriff über HID fehlgeschlagen: {e}"))
+        .map_err(|e| format!("{} · {e}", t("access")))
 }
 
 pub fn check_access() -> Result<(), String> {
@@ -121,7 +120,7 @@ pub fn check_access() -> Result<(), String> {
     println!("1189:8890 · {fw:?} · Interface {interface} · Interrupt OUT 0x02");
     if fw != Firmware::Stock {
         usb_job(|| open_rgb().map(drop))?;
-        println!("RGB-HID-Zugriff möglich. Keine Daten gesendet.");
+        println!("RGB HID · {}", t("notSent"));
         return Ok(());
     }
     let handle = device.open().map_err(|e| e.to_string())?;
@@ -131,7 +130,7 @@ pub fn check_access() -> Result<(), String> {
     handle
         .release_interface(interface)
         .map_err(|e| e.to_string())?;
-    println!("USB-Zugriff möglich. Keine Daten gesendet.");
+    println!("USB · {}", t("notSent"));
     Ok(())
 }
 
@@ -178,7 +177,7 @@ pub fn sync_rgb(frames: &[[u8; 32]; 12]) -> Result<(), String> {
 #[cfg(not(feature = "smoke-test"))]
 fn send_frames(frames: &[[u8; 32]; 12]) -> Result<(), String> {
     if status()? == Firmware::Stock {
-        return Err("RGB-Pad nicht verfügbar.".into());
+        return Err(t("noRgb").into());
     }
     let device = open_rgb()?;
     // hidapi strips the zero report ID before sending the 32-byte payload.
@@ -187,9 +186,9 @@ fn send_frames(frames: &[[u8; 32]; 12]) -> Result<(), String> {
         report[1..].copy_from_slice(frame);
         let sent = device
             .write(&report)
-            .map_err(|e| format!("RGB-Paket {} von 12 fehlgeschlagen: {e}", i + 1))?;
+            .map_err(|e| format!("{} · RGB {}/12 · {e}", t("failed"), i + 1))?;
         if sent != report.len() {
-            return Err("Unvollständige Übertragung. Bitte alle Profile erneut senden.".into());
+            return Err(t("resend").into());
         }
     }
     Ok(())
@@ -199,20 +198,23 @@ fn send_frames(frames: &[[u8; 32]; 12]) -> Result<(), String> {
 fn transfer_stock(reports: &[crate::protocol::Report]) -> Result<(), String> {
     let (device, interface, fw) = find_pad()?;
     if fw != Firmware::Stock {
-        return Err("Pad wurde gewechselt. Bitte erneut prüfen.".into());
+        return Err(t("changed").into());
     }
     let handle = device
         .open()
-        .map_err(|e| format!("Pad lässt sich nicht öffnen: {e}"))?;
-    handle.claim_interface(interface).map_err(|e| format!("USB-Zugriff fehlgeschlagen ({e}). Andere Konfigurationstools schließen und das Pad neu verbinden."))?;
+        .map_err(|e| format!("{} · {e}", t("access")))?;
+    handle
+        .claim_interface(interface)
+        .map_err(|e| format!("{} · {e}", t("access")))?;
     for (i, packet) in reports.iter().enumerate() {
         let error = match handle.write_interrupt(OUT, packet, Duration::from_millis(750)) {
             Ok(64) => continue,
-            Ok(_) => "Unvollständiges Paket".into(),
+            Ok(_) => t("usbError").into(),
             Err(e) => e.to_string(),
         };
         return Err(format!(
-            "Übertragung bei Paket {} von {} abgebrochen ({error}). Änderungen können teilweise gespeichert sein.",
+            "{} · {}/{} ({error})",
+            t("partial"),
             i + 1,
             reports.len()
         ));
@@ -242,7 +244,7 @@ fn exchange_colors(op: ColorOp, layer: u8, row: Palette) -> Result<Palette, Stri
     use std::sync::atomic::{AtomicU32, Ordering};
     static NEXT: AtomicU32 = AtomicU32::new(1);
     if layer > 2 || status()? != Firmware::Palette {
-        return Err("Pad mit einstellbaren LEDs nicht gefunden.".into());
+        return Err(t("noRgb").into());
     }
     let device = open_rgb()?;
     let mut report = [0u8; 33];
@@ -254,7 +256,7 @@ fn exchange_colors(op: ColorOp, layer: u8, row: Palette) -> Result<Palette, Stri
     frame[26..30].copy_from_slice(&NEXT.fetch_add(1, Ordering::Relaxed).to_le_bytes());
     frame[31] = frame[..31].iter().fold(0, |x, b| x ^ b);
     if device.write(&report).map_err(|e| e.to_string())? != report.len() {
-        return Err("Farbübertragung unvollständig.".into());
+        return Err(t("failed").into());
     }
     for _ in 0..4 {
         let mut buf = [0u8; 64];
@@ -276,13 +278,13 @@ fn exchange_colors(op: ColorOp, layer: u8, row: Palette) -> Result<Palette, Stri
             continue;
         }
         if reply[25] != 0 || (op == ColorOp::Save && reply[6..24] != *row.as_flattened()) {
-            return Err("Das Pad konnte die Farben nicht speichern.".into());
+            return Err(t("colorFail").into());
         }
         let mut colors = [[0; 3]; 6];
         colors.as_flattened_mut().copy_from_slice(&reply[6..24]);
         return Ok(colors);
     }
-    Err("Keine Bestätigung vom Pad. Bitte erneut verbinden.".into())
+    Err(t("noReply").into())
 }
 
 #[cfg(feature = "smoke-test")]

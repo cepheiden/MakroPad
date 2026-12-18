@@ -10,15 +10,21 @@
 <body>
 <header>
   <div class="brand"><svg viewBox="0 0 36 36" width="36" height="36" fill="none"><rect width="36" height="36" rx="10" fill="#163a37"/><g fill="#f3fffa"><rect x="7" y="7" width="9.5" height="9.5" rx="2.8"/><rect x="7" y="19.5" width="9.5" height="9.5" rx="2.8"/><rect x="19.5" y="19.5" width="9.5" height="9.5" rx="2.8"/></g><circle cx="24.25" cy="11.75" r="5" fill="#79ecc1"/></svg>MakroPad</div>
-  <span class="device">6 Tasten · 1 Drehregler</span>
-  <button id="mode" title="Ebenenwechsel und LED einrichten">Regler &amp; LED</button>
-  <span id="status" role="status">Suche Pad …</span>
-  <button class="icon" id="help" title="So funktioniert MakroPad" aria-label="Hilfe"></button>
+  <span class="device" data-msg="device"></span>
+  <button id="mode"></button>
+  <span id="status" role="status" data-msg="searching"></span>
+  <label class="locale">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.3" ry="10"/><path d="M2 12h20"/></svg>
+    <span id="languageCode"></span>
+    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m2 4 4 4 4-4"/></svg>
+    <select id="language" disabled></select>
+  </label>
+  <button class="icon" id="help" data-label="help"></button>
 </header>
 <main>
 <section>
   <div id="tools">
-    <div id="layers" class="segments" aria-label="Ebene"></div>
+    <div id="layers" class="segments" data-label="layer"></div>
     <div class="presets"><button id="template"></button><div id="menu" hidden></div></div>
   </div>
   <div class="canvas">
@@ -26,30 +32,32 @@
       <div id="keys"></div>
       <div class="dial">
         <div class="lights"><i></i><i></i><i></i></div>
-        <button id="knob" aria-label="Drehregler bearbeiten" title="Drehregler drücken"><span></span></button>
+        <button id="knob" data-label="knob"><span></span></button>
         <div class="markers"><span>−</span><span>+</span></div>
       </div>
     </div>
   </div>
-  <div id="dialTitle">Drehregler <span id="hint"></span></div>
+  <div id="dialTitle"><span data-msg="knob"></span> <span id="hint"></span></div>
   <div id="turns"></div>
 </section>
 <aside>
-  <div class="heading"><span id="badge"></span><h2 id="title"></h2><button class="icon" id="undo" aria-label="Rückgängig" title="Letzte Änderung rückgängig machen"></button></div>
+  <div class="heading"><span id="badge"></span><h2 id="title"></h2><button class="icon" id="undo" data-label="undo"></button></div>
   <div id="editor"></div>
   <div class="note" id="note"></div>
 </aside>
 </main>
 <footer>
-  <div id="local" role="status">Lokaler Entwurf</div>
-  <label id="lockOption" hidden title="Gilt für alle Ebenen, solange MakroPad läuft. Beim Entsperren leuchtet wieder die aktive Ebene.">
+  <div id="local" role="status" data-msg="local"></div>
+  <label id="lockOption" hidden>
     <input id="lockLeds" type="checkbox" role="switch" disabled>
-    LEDs beim Sperren ausschalten
+    <span data-msg="lock"></span>
   </label>
   <button class="primary" id="review" disabled></button>
 </footer>
 <dialog id="modal" aria-labelledby="modalTitle"></dialog>
 <div id="toast" role="status" hidden></div>
-<script>/*SCRIPT*/</script>
+<script>const catalog = /*CATALOG*/;
+let locale = "/*LOCALE*/";
+/*SCRIPT*/</script>
 </body>
 </html>

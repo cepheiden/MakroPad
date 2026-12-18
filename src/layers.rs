@@ -1,3 +1,4 @@
+use crate::i18n::t;
 use crate::{
     protocol::{self, Action, Draft, Layer},
     usb,
@@ -105,7 +106,7 @@ impl Lights {
                 self.retries += 1;
                 self.events.push_back((now + Duration::from_secs(1), false));
             }
-            return Err(format!("LED-Steuerung: {error}"));
+            return Err(format!("LED · {error}"));
         }
         if std::env::args().nth(1).as_deref() == Some("--led-test") || cfg!(feature = "smoke-test")
         {
@@ -129,6 +130,8 @@ pub struct Runtime {
     pub active: u8,
     #[serde(default = "default_lock_leds")]
     pub leds_off_on_lock: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub language: Option<String>,
     #[serde(skip)]
     pub sent: Layer,
 }
@@ -143,6 +146,7 @@ impl Default for Runtime {
             enabled: false,
             active: 0,
             leds_off_on_lock: default_lock_leds(),
+            language: None,
             sent: Default::default(),
         }
     }
@@ -155,7 +159,7 @@ impl Runtime {
             Ok(data) => serde_json::from_slice::<Self>(&data)
                 .ok()
                 .filter(|s| s.active < 3)
-                .ok_or("Regler.json ist ungültig.".into()),
+                .ok_or(t("badSettings").into()),
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Self::default()),
             Err(e) => Err(e.to_string()),
         }
@@ -179,16 +183,16 @@ impl Runtime {
     fn changes(&self, draft: &Draft, target: u8) -> Result<Layer, String> {
         draft.validate()?;
         if !self.enabled || target > 2 {
-            return Err("Reglerwechsel ist nicht aktiv.".into());
+            return Err(t("disabled").into());
         }
         let mut changed = draft.layers[target as usize].clone();
         changed[7] = None; // The knob press must keep sending the global shortcut.
         if changed.iter().all(Option::is_none) {
-            return Err("Diese Ebene ist noch leer.".into());
+            return Err(t("empty").into());
         }
         for (next, old) in changed.iter_mut().zip(&self.sent) {
             if next.as_ref() == Some(&protocol::trigger()) {
-                return Err("Ctrl + Option + F19 ist für den Regler reserviert.".into());
+                return Err(t("reserved").into());
             }
             if next == old {
                 *next = None

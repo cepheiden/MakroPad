@@ -6,7 +6,12 @@ func read(_ path: String) throws -> String {
     try String(contentsOfFile: path, encoding: .utf8)
 }
 let app = NSApplication.shared
+let catalog = try read("ui/locales.json")
+let lang = CommandLine.arguments.dropFirst().first ?? "de"
+guard let locales = try JSONSerialization.jsonObject(with: Data(catalog.utf8)) as? [String:Any],
+      locales[lang] != nil else { fatalError("Unknown language") }
 let destination = URL(fileURLWithPath: "target/screenshots", isDirectory: true)
+    .appendingPathComponent(lang, isDirectory: true)
 try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: true)
 let script = try "window.ipc = {postMessage: () => {}};\n" + read("ui/app.js") + """
 
@@ -28,6 +33,8 @@ render();
 let html = try read("ui/index.html")
     .replacingOccurrences(of: "/*STYLES*/", with: read("ui/app.css"))
     .replacingOccurrences(of: "/*SCRIPT*/", with: script)
+    .replacingOccurrences(of: "/*CATALOG*/", with: catalog)
+    .replacingOccurrences(of: "/*LOCALE*/", with: lang)
 let view = WKWebView(frame: NSRect(x: 0, y: 0, width: 1000, height: 640))
 class Test: NSObject, WKNavigationDelegate {
     let scenes = [
